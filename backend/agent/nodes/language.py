@@ -16,7 +16,8 @@ HINGLISH_WORDS = {
     "achhe", "bhai", "yaar", "lena", "wala", "wali", "wale", "kab", "kahan",
     "kidhar", "abhi", "bohot", "bahut", "thoda", "lie", "liye", "mai", "main",
     "hum", "kaun", "kaunsa", "konsa", "isme", "iska", "iski", "uska", "joote",
-    "jute", "kapde", "dedo", "dena", "de", "theek", "thik", "sahi", "kaam",
+    "jute", "kapde", "dedo", "bna", "bana", "banao", "bnao", "dijiye", "kijiye",
+    "dono", "saare", "maine", "kiya", "tha", "thi", "upar", "upr", "dena", "de", "theek", "thik", "sahi", "kaam",
 }
 
 ENGLISH_WORDS = {

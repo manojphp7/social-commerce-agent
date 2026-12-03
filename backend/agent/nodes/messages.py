@@ -17,6 +17,11 @@ M = {
         "hinglish": "Main badhiya hoon! 😊 Batao, aaj kya dikhaun?",
         "hindi": "मैं बढ़िया हूँ! 😊 बताइए, आज क्या दिखाऊँ?",
     },
+    "ack": {
+        "english": "Sure! 😊 Let me know if you need anything else.",
+        "hinglish": "Theek hai 😊 Aur kuch chahiye to batayiye.",
+        "hindi": "ठीक है 😊 और कुछ चाहिए तो बताइए।",
+    },
     "hello_prefix": {
         "english": "Hi! 😊 ",
         "hinglish": "Hi! 😊 ",
@@ -41,6 +46,21 @@ M = {
         "english": "I couldn't find an exact match, but these are available. Do any of these work? Reply with the number or name.",
         "hinglish": "Exact match nahi mila, lekin ye available hain. Inme se koi pasand aaya? Number ya naam bhej dijiye.",
         "hindi": "सटीक मैच नहीं मिला, लेकिन ये उपलब्ध हैं। इनमें से कोई पसंद आया? नंबर या नाम भेज दीजिए।",
+    },
+    "products_more": {
+        "english": "Here are more options 👇\n{items}\nWhich one do you like? Reply with the number or name.",
+        "hinglish": "Ye rahe aur options 👇\n{items}\nKaun sa pasand aaya? Number ya naam bhej dijiye.",
+        "hindi": "ये रहे और विकल्प 👇\n{items}\nकौन सा पसंद आया? नंबर या नाम भेज दीजिए।",
+    },
+    "no_more": {
+        "english": "There are no more designs in this category right now. Here are some other products 👇\n{items}\nWhich one do you like? Reply with the number or name.",
+        "hinglish": "Is category me abhi aur design available nahi hai. Ye dusre products dekhiye 👇\n{items}\nKaun sa pasand aaya? Number ya naam bhej dijiye.",
+        "hindi": "इस कैटेगरी में अभी और डिज़ाइन उपलब्ध नहीं हैं। ये दूसरे प्रोडक्ट देखिए 👇\n{items}\nकौन सा पसंद आया? नंबर या नाम भेज दीजिए।",
+    },
+    "pick_prompt_no_more": {
+        "english": "There are no more designs in this category right now. Here are some other products. Which one do you like? Reply with the number or name.",
+        "hinglish": "Is category me abhi aur design available nahi hai. Ye dusre products dekhiye. Kaun sa pasand aaya? Number ya naam bhej dijiye.",
+        "hindi": "इस कैटेगरी में अभी और डिज़ाइन उपलब्ध नहीं हैं। ये दूसरे प्रोडक्ट देखिए। कौन सा पसंद आया? नंबर या नाम भेज दीजिए।",
     },
     "products_none": {
         "english": "Sorry, no products are available right now.",
@@ -75,6 +95,16 @@ M = {
         "hinglish": "Colour chuniye: {options}",
         "hindi": "रंग चुनिए: {options}",
     },
+    "unavailable_size": {
+        "english": "Sorry, size {wanted} is not available for {name}. Available sizes: {options}",
+        "hinglish": "Sorry, {name} me size {wanted} available nahi hai. Available sizes: {options}",
+        "hindi": "माफ़ कीजिए, {name} में साइज़ {wanted} उपलब्ध नहीं है। उपलब्ध साइज़: {options}",
+    },
+    "unavailable_color": {
+        "english": "Sorry, {wanted} is not available for {name}. Available colors: {options}",
+        "hinglish": "Sorry, {name} me {wanted} colour available nahi hai. Available colours: {options}",
+        "hindi": "माफ़ कीजिए, {name} में {wanted} रंग उपलब्ध नहीं है। उपलब्ध रंग: {options}",
+    },
     "need_product": {
         "english": "Please share the product name, SKU or a photo first.",
         "hinglish": "Pehle product ka naam, SKU ya photo bhej dijiye.",
@@ -91,38 +121,19 @@ M = {
         "hindi": "आवश्यक नहीं",
     },
     "order_summary": {
-        "english": (
-            "Please review your order:\nProduct: {name}\nSize: {size}\n"
-            "Color: {color}\nQuantity: {qty}\nTotal: ₹{total}\n\n"
-            "Reply 'Confirm order' to confirm."
-        ),
-        "hinglish": (
-            "Apna order check kar lijiye:\nProduct: {name}\nSize: {size}\n"
-            "Color: {color}\nQuantity: {qty}\nTotal: ₹{total}\n\n"
-            "Confirm karne ke liye 'Confirm order' likhiye."
-        ),
-        "hindi": (
-            "अपना ऑर्डर देख लीजिए:\nप्रोडक्ट: {name}\nसाइज़: {size}\n"
-            "रंग: {color}\nमात्रा: {qty}\nकुल: ₹{total}\n\n"
-            "कन्फर्म करने के लिए 'Confirm order' लिखिए।"
-        ),
+        "english": "Please review your order 🧾\n{lines}\n\nTotal: ₹{total}\n\nReply 'Confirm order' to confirm, or send another product name to add it.",
+        "hinglish": "Apna order check kar lijiye 🧾\n{lines}\n\nTotal: ₹{total}\n\nConfirm karne ke liye 'Confirm order' likhiye. Aur product jodna ho to uska naam bhejiye.",
+        "hindi": "अपना ऑर्डर देख लीजिए 🧾\n{lines}\n\nकुल: ₹{total}\n\nकन्फर्म करने के लिए 'Confirm order' लिखिए। और प्रोडक्ट जोड़ना हो तो उसका नाम भेजिए।",
+    },
+    "bill": {
+        "english": "Here is your bill 🧾\n{lines}\n\nTotal: ₹{total}\n\nReply 'Confirm order' to confirm, or send another product name to add it.",
+        "hinglish": "Ye aapka bill hai 🧾\n{lines}\n\nTotal: ₹{total}\n\nConfirm karne ke liye 'Confirm order' likhiye. Aur product jodna ho to uska naam bhejiye.",
+        "hindi": "ये आपका बिल है 🧾\n{lines}\n\nकुल: ₹{total}\n\nकन्फर्म करने के लिए 'Confirm order' लिखिए। और प्रोडक्ट जोड़ना हो तो उसका नाम भेजिए।",
     },
     "order_confirmed": {
-        "english": (
-            "Your selections are confirmed! ✅\nProduct: {name}\nSize: {size}\n"
-            "Color: {color}\nQuantity: {qty}\nTotal: ₹{total}\n\n"
-            "The shop team will contact you to complete the order."
-        ),
-        "hinglish": (
-            "Aapki selection confirm ho gayi! ✅\nProduct: {name}\nSize: {size}\n"
-            "Color: {color}\nQuantity: {qty}\nTotal: ₹{total}\n\n"
-            "Shop team order complete karne ke liye aapse contact karegi."
-        ),
-        "hindi": (
-            "आपका चयन कन्फर्म हो गया! ✅\nप्रोडक्ट: {name}\nसाइज़: {size}\n"
-            "रंग: {color}\nमात्रा: {qty}\nकुल: ₹{total}\n\n"
-            "शॉप टीम ऑर्डर पूरा करने के लिए आपसे संपर्क करेगी।"
-        ),
+        "english": "Your order is confirmed! ✅\n{lines}\n\nTotal: ₹{total}\n\nThe shop team will contact you to complete the order.",
+        "hinglish": "Aapka order confirm ho gaya! ✅\n{lines}\n\nTotal: ₹{total}\n\nShop team order complete karne ke liye aapse contact karegi.",
+        "hindi": "आपका ऑर्डर कन्फर्म हो गया! ✅\n{lines}\n\nकुल: ₹{total}\n\nशॉप टीम ऑर्डर पूरा करने के लिए आपसे संपर्क करेगी।",
     },
     "steer": {
         "english": "Tell me what you'd like to see: a product name, a type (like shoes) or a photo.",

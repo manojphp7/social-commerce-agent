@@ -143,12 +143,18 @@ def _build_reply(state: AgentState) -> str:
             body = t(language, "hello_prefix") + body
         return body
 
+    if intent == "product_more":
+        if products:
+            key = "no_more" if state.get("search_note") == "no_more" else "products_more"
+            return t(language, key, items=_items(products, language))
+        return t(language, "products_none")
+
     if intent == "product_question":
         if product:
             return _product_detail(product, state, language)
         return t(language, "need_product")
 
-    if intent in ("size_selection", "color_selection", "quantity_update", "confirm_order"):
+    if intent in ("size_selection", "color_selection", "quantity_update", "confirm_order", "show_bill"):
         # Normally handled by the order node. Reaching here means no product
         # is selected: show the list again so the customer can pick one.
         if products:
@@ -156,9 +162,20 @@ def _build_reply(state: AgentState) -> str:
         return t(language, "need_product")
 
     if intent == "greeting":
-        return t(language, "greeting" if history else "greeting_first")
+        return t(language, "greeting_first")
 
-    return _chat_reply(state, language)
+    if intent == "how_are_you":
+        return t(language, "greeting")
+
+    if intent in ("smalltalk", "thanks"):
+        return t(language, "ack")
+
+    # Anything else: a fixed, safe reply. Free-form Hinglish from a small
+    # model is unreliable; set ENABLE_LLM_CHAT=1 to turn it back on.
+    if os.getenv("ENABLE_LLM_CHAT") == "1":
+        return _chat_reply(state, language)
+
+    return t(language, "steer")
 
 
 def generate_response(state: AgentState) -> dict:

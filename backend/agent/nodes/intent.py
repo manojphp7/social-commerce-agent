@@ -12,13 +12,28 @@ CONFIRM_MESSAGES = {
     "please confirm order",
     "confirm kar do",
     "order confirm",
+    "confirm kardo",
+    "confirm krdo",
+    "order kar do",
+    "order karo",
+    "haan confirm",
+    "ok confirm",
 }
+
+# "dono ka bill bna do", "total kitna hua", "jo maine choose kiya tha upr"
+BILL_PATTERNS = [
+    r"\b(bill|invoice|total|hisab|hisaab|kul)\b",
+    r"\b(kitna|kitne)\b.*\b(hua|hue|padega|lagega|banega|bana)\b",
+    r"\b(choose|chose|chun\w*|select\w*|pasand)\b.*\b(tha|thi|the|upar|upr|pehle|kiya)\b",
+]
 
 # Words that name a kind of product.
 PRODUCT_CLASS_PATTERN = (
     r"\b(shoes?|sneakers?|sandals?|slippers?|chappals?|joote|jute|boots?|"
     r"shirts?|t-?shirts?|jeans|trousers|pants|dress(?:es)?|bags?|watch(?:es)?|"
-    r"jackets?|hoodies?|kurtas?|kapde)\b"
+    r"jackets?|hoodies?|kurtas?|kurtis?|kapde|sarees?|saris?|suits?|dupattas?|"
+    r"lehengas?|anarkali|salwar|palazzo|gowns?|earrings?|jhumk[ae]s?|jewell?ery|"
+    r"handbags?|purse|wallets?|belts?|juttis?|jutti)\b"
 )
 
 PRODUCT_REQUEST_PATTERNS = [
@@ -34,6 +49,19 @@ VAGUE_PATTERNS = [
     r"\b(jo bhi|kuch bhi|koi bhi|anything|whatever|sab dikha|sabhi|all of them)\b",
 ]
 
+# "koi aur saree h?", "iske alawa koi dusri nhi h", "aur dikha", "more options"
+MORE_PATTERNS = [
+    r"\b(koi|any|kya)\b.*\b(aur|hor|dusr\w*|doosr\w*|other|another|more|alag|different)\b",
+    r"\b(aur|hor|more|other|another)\b.*\b(dikha\w*|options?|designs?|available|hai|h)\b",
+    r"\b(alawa|alava|baaki|baki|dusr[aei]|doosr[aei]|another)\b",
+]
+
+# Words that clearly start a NEW product search (vs. answering a size/colour question).
+STRONG_REQUEST_PATTERNS = [
+    r"\b(show|find|search|display|suggest|recommend|collection|catalog|catalogue|products)\b",
+    r"\b(dikha|dikhao|dikhana|dikhado)\b",
+]
+
 PRODUCT_QUESTION_PATTERNS = [
     r"\b(price|cost|rate|sizes?|colou?rs?|availability)\b",
     r"\b(kitne ka|kitne ki|kya price|kya rate)\b",
@@ -41,11 +69,17 @@ PRODUCT_QUESTION_PATTERNS = [
     r"\b(previous|pichle|pichhli|uploaded|sent)\b",
 ]
 
-GREETING_PATTERNS = [
+HELLO_PATTERNS = [
     r"^\s*(hi+|hello+|hey+|hlo|hola|namaste|namaskar)\b",
     r"\b(good (morning|afternoon|evening))\b",
-    r"\b(kaise ho|kese ho|kaisi ho|kaise hain|how are you|kya haal)\b",
 ]
+
+HOW_ARE_YOU_PATTERNS = [
+    r"\b(kaise ho|kese ho|kaisi ho|kaise hain|how are you|how r u|wassup|whats up)\b",
+    r"\b(kya\s+ha+l|ha+l\s*cha+l|sab\s+theek|kya chal raha|kya scene)\b",
+]
+
+GREETING_PATTERNS = HELLO_PATTERNS + HOW_ARE_YOU_PATTERNS
 
 SMALLTALK_PATTERNS = [
     r"\b(thanks|thank you|thanku|shukriya|dhanyawad|bye|ok|okay|theek hai|thik hai)\b",
@@ -84,6 +118,11 @@ def parse_ordinal(message: str, count: int) -> int | None:
         idx = ORDINALS.get(word)
         if idx is None or idx >= count:
             continue
+        # "koi dusri nhi h?" asks for ANOTHER product; "dusra wala" picks the 2nd.
+        if word in ("dusra", "dusri", "doosra", "doosri") and re.search(
+            r"\b(koi|any|kya|nhi|nahi|hai|alawa|alava)\b|\?", message.lower()
+        ):
+            continue
         # "2 pieces", "1 pair" is a quantity, not a list position.
         if pos + 1 < len(words) and words[pos + 1] in QUANTITY_WORDS:
             continue
@@ -112,6 +151,9 @@ def detect_intent(state: AgentState) -> dict:
     elif normalized_message in CONFIRM_MESSAGES:
         intent = "confirm_order"
 
+    elif matches_any(message, BILL_PATTERNS):
+        intent = "show_bill"
+
     # "pehla wala", "2" -> pick from the list that was just shown.
     elif products and not product and parse_ordinal(message, len(products)) is not None:
         intent = "product_select"
@@ -127,8 +169,37 @@ def detect_intent(state: AgentState) -> dict:
     elif product and find_color(message, product.get("colors") or []):
         intent = "color_selection"
 
+    # "koi aur saree?" while a product/list is on screen. Questions about
+    # this product's own colour/size are not "more products".
+    elif (
+        (product or products or searching)
+        and matches_any(message, MORE_PATTERNS)
+        and not re.search(r"\b(colou?rs?|rang|sizes?)\b", message)
+    ):
+        intent = "product_more"
+
+    elif products and product and parse_ordinal(message, len(products)) is not None:
+        intent = "product_select"
+
     elif product and not has_class and matches_any(message, PRODUCT_QUESTION_PATTERNS):
         intent = "product_question"
+
+    # A short reply while the bot is waiting for this product's size/colour
+    # ("sunehri wala chahiye", "double xl"): it is an answer, not a new search.
+    # The order node maps it to the real options (rules, then LLM).
+    elif (
+        product
+        and (
+            (product.get("sizes") and not state.get("selected_size"))
+            or (product.get("colors") and not state.get("selected_color"))
+        )
+        and not has_class
+        and not matches_any(message, STRONG_REQUEST_PATTERNS)
+        and not matches_any(message, GREETING_PATTERNS)
+        and not matches_any(message, SMALLTALK_PATTERNS)
+        and len(message.split()) <= 6
+    ):
+        intent = "general_conversation"
 
     # Size/quantity answer while nothing is selected yet: ask to pick first
     # instead of starting a new search with the word "pieces".
@@ -148,7 +219,10 @@ def detect_intent(state: AgentState) -> dict:
         # "price kya hai?" with no selected product but a list on screen.
         intent = "product_lookup" if products else "general_conversation"
 
-    elif matches_any(message, GREETING_PATTERNS):
+    elif matches_any(message, HOW_ARE_YOU_PATTERNS):
+        intent = "how_are_you"
+
+    elif matches_any(message, HELLO_PATTERNS):
         intent = "greeting"
 
     elif matches_any(message, SMALLTALK_PATTERNS):
@@ -156,7 +230,8 @@ def detect_intent(state: AgentState) -> dict:
 
     # Follow-up answer inside a running search: "sport type ka ho".
     elif searching and not product and message:
-        intent = "product_lookup"
+        # The understand step checks it is not chit-chat before searching.
+        intent = "search_followup"
 
     elif message:
         intent = "general_conversation"

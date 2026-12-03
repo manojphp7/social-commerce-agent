@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from pathlib import Path
 
 from database import get_db
-from models import Shop, Product, Order
+from models import Shop, Product, Order, SocialOrder, ensure_social_orders_table
 from webhook import router as webhook_router
 from schemas import OrderCreate
 
@@ -129,6 +129,22 @@ def get_shop_orders(
         db.query(Order)
         .filter(Order.shop_id == shop_id)
         .order_by(Order.id.desc())
+        .all()
+    )
+
+
+@app.get("/shops/{shop_id}/social-orders")
+def get_shop_social_orders(
+    shop_id: int,
+    db: Session = Depends(get_db),
+):
+    """Orders confirmed in Instagram chat, with payment status (for the shop team)."""
+    ensure_social_orders_table()
+
+    return (
+        db.query(SocialOrder)
+        .filter(SocialOrder.shop_id == shop_id)
+        .order_by(SocialOrder.id.desc())
         .all()
     )
 

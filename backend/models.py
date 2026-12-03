@@ -12,7 +12,7 @@ from sqlalchemy import (
     Integer,
     Computed
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import relationship
 
 from database import Base
@@ -113,3 +113,39 @@ class ProcessedInstagramMessage(Base):
         DateTime,
         server_default=text("CURRENT_TIMESTAMP"),
     )
+
+
+class SocialOrder(Base):
+    """Order confirmed in the Instagram chat. The shop team reads this table.
+
+    payment_status: PENDING -> PARTIAL -> PAID (or REVIEW = team must check)
+    order_status:   AWAITING_PAYMENT -> CONFIRMED
+    """
+
+    __tablename__ = "social_orders"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    shop_id = Column(BigInteger, ForeignKey("shops.id"), nullable=False)
+    sender_id = Column(String(50), nullable=False)
+    items = Column(JSONB, nullable=False)
+    total_amount = Column(Numeric(10, 2), nullable=False)
+    paid_amount = Column(Numeric(10, 2), nullable=False, default=0)
+    payments = Column(JSONB, nullable=False, default=list)
+    payment_status = Column(String(20), nullable=False, default="PENDING")
+    order_status = Column(String(20), nullable=False, default="AWAITING_PAYMENT")
+    created_at = Column(DateTime, server_default=text("CURRENT_TIMESTAMP"))
+    paid_at = Column(DateTime)
+
+
+_social_orders_ready = False
+
+
+def ensure_social_orders_table() -> None:
+    """Create social_orders if it does not exist yet (safe to call often)."""
+    global _social_orders_ready
+    if _social_orders_ready:
+        return
+    from database import engine
+
+    SocialOrder.__table__.create(bind=engine, checkfirst=True)
+    _social_orders_ready = True

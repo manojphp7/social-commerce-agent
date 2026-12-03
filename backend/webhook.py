@@ -208,6 +208,7 @@ def run_social_agent(
             "product": result.get("product"),
             "products": result.get("products") or [],
             "search_exact": result.get("search_exact"),
+            "search_note": result.get("search_note"),
         }
 
     return None
@@ -256,25 +257,28 @@ async def send_agent_output(
     language = result.get("language")
 
     try:
-        if intent in ("product_lookup", "product_select", "product_image"):
+        if intent in ("product_lookup", "product_more", "product_select", "product_image"):
 
-            if product:
+            # "No more of this kind": show the alternatives even though the
+            # customer's current product stays selected.
+            if product and not (intent == "product_more" and products):
                 image_url = product_image_url(product.get("image_path"))
                 if image_url:
                     await asyncio.to_thread(
                         send_instagram_image, sender_id, image_url
                     )
 
-            elif products and intent == "product_lookup":
+            elif products and intent in ("product_lookup", "product_more"):
                 sent = await asyncio.to_thread(
                     send_instagram_carousel, sender_id, products
                 )
                 if sent:
-                    key = (
-                        "pick_prompt"
-                        if result.get("search_exact")
-                        else "pick_prompt_closest"
-                    )
+                    if result.get("search_note") == "no_more":
+                        key = "pick_prompt_no_more"
+                    elif result.get("search_exact"):
+                        key = "pick_prompt"
+                    else:
+                        key = "pick_prompt_closest"
                     return await send_agent_reply(
                         sender_id, t(language, key), message_id=message_id
                     )
